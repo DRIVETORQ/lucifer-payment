@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LuciFerX14 Payment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background:
+        linear-gradient(rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.92)),
+        url("bg.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(5, 5, 5, 0.82);
+      border: 1px solid rgba(255, 0, 0, 0.45);
+      border-radius: 22px;
+      padding: 28px;
+      text-align: center;
+      box-shadow:
+        0 0 25px rgba(255, 0, 0, 0.35),
+        inset 0 0 20px rgba(255, 0, 0, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .logo {
+      width: 100%;
+      max-width: 300px;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 0 12px rgba(255, 0, 0, 0.6));
+    }
+
+    .title {
+      font-size: 16px;
+      color: #bdbdbd;
+      margin-bottom: 25px;
+      letter-spacing: 1px;
+    }
+
+    .amount-box {
+      margin-top: 20px;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #ff3b3b;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 0, 0, 0.5);
+      background: #0b0b0b;
+      color: white;
+      font-size: 18px;
+      outline: none;
+      text-align: center;
+      box-shadow: inset 0 0 10px rgba(255, 0, 0, 0.18);
+    }
+
+    input::placeholder {
+      color: #777;
+    }
+
+    input:focus {
+      border-color: #ff0000;
+      box-shadow:
+        0 0 12px rgba(255, 0, 0, 0.5),
+        inset 0 0 10px rgba(255, 0, 0, 0.2);
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff0000, #750000);
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 0 18px rgba(255, 0, 0, 0.55);
+      transition: 0.25s;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 26px rgba(255, 0, 0, 0.85);
+    }
+
+    .note {
+      margin-top: 18px;
+      font-size: 13px;
+      color: #9b9b9b;
+      line-height: 1.5;
+    }
+
+    #msg {
+      margin-top: 18px;
+      font-size: 15px;
+      color: #ff3b3b;
+      font-weight: bold;
+    }
+
+    .footer {
+      margin-top: 22px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 14px;
+        align-items: center;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 22px;
+        border-radius: 18px;
+      }
+
+      .logo {
+        max-width: 250px;
+      }
+
+      input {
+        font-size: 16px;
+      }
+
+      button {
+        font-size: 16px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .container {
+        max-width: 460px;
+      }
+
+      .logo {
+        max-width: 340px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <img src="logo.png" class="logo" alt="LuciFerX14">
+
+    <div class="title">
+      Secure Payment Portal
+    </div>
+
+    <div class="amount-box">
+      <label>Enter Amount</label>
+      <input type="number" id="amount" placeholder="₹1 - ₹10000" min="1" max="10000">
+    </div>
+
+    <button onclick="payNow()">PAY NOW</button>
+
+    <p id="msg"></p>
+
+    <div class="note">
+      Pay securely using UPI, Card, NetBanking or Wallet.
+      <br>
+      Amount limit: ₹1 to ₹10,000
+    </div>
+
+    <div class="footer">
+      Powered by LuciFerX14
+    </div>
+  </div>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <script>
+    async function payNow() {
+      const amount = document.getElementById("amount").value;
+      const msg = document.getElementById("msg");
+
+      msg.innerText = "";
+
+      if (!amount || amount < 1 || amount > 10000) {
+        msg.innerText = "Enter amount between ₹1 and ₹10,000";
+        return;
+      }
+
+      const res = await fetch("/create-order", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ amount })
+      });
+
+      const data = await res.json();
+
+      if (data.error) {
+        msg.innerText = data.error;
+        return;
+      }
+
+      const options = {
+        key: data.key,
+        amount: data.amount,
+        currency: "INR",
+        name: "LuciFerX14",
+        description: "Custom Payment",
+        order_id: data.order_id,
+
+        handler: async function (response) {
+          const verifyRes = await fetch("/verify-payment", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(response)
+          });
+
+          const verifyData = await verifyRes.json();
+
+          if (verifyData.success) {
+            msg.style.color = "#00ff66";
+            msg.innerText = "Payment successful ✅";
+          } else {
+            msg.style.color = "#ff3b3b";
+            msg.innerText = "Payment verification failed ❌";
+          }
+        },
+
+        prefill: {
+          name: "",
+          email: "",
+          contact: ""
+        },
+
+        theme: {
+          color: "#d60000"
+        }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.open();
+    }
+  </script>
+</body>
+</html>
